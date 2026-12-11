@@ -39,6 +39,7 @@ xcrun swiftc -O -target "$TARGET" \
     -o "${BUNDLE}/Contents/MacOS/ClickToDial"
 
 cp Info.plist "${BUNDLE}/Contents/Info.plist"
+cp AppIcon.icns "${BUNDLE}/Contents/Resources/AppIcon.icns"
 plutil -lint "${BUNDLE}/Contents/Info.plist" >/dev/null
 
 # Ad-hoc signature so macOS can track Contacts and Keychain permissions.

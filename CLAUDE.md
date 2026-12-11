@@ -36,6 +36,9 @@ Write all docs, comments, and replies in the Google developer documentation styl
 - `Tests/NormalizerTests.swift`: number-cleanup tests. `build.sh` copies this file to `<build dir>/tests/main.swift`, compiles it, and runs it before it builds the app.
 - `Info.plist`: URL schemes, NSServices, LSUIElement, Contacts and Local Network usage strings
 - `build.sh`: tests, builds, ad-hoc signs, installs to `/Applications`, registers with LaunchServices, refreshes Services. It builds in `~/Library/Caches/net.rjtechnologies.clicktodial/build`, not in the project folder, because cloud-synced folders (OneDrive) caused intermittent swiftc ("modified during the build") and codesign ("detritus not allowed") failures.
+- `release.sh`: builds a universal app, signs it with the Developer ID certificate and the hardened runtime, notarizes and staples it, tags `v<CFBundleShortVersionString>`, and creates a draft GitHub release with the zip. Signing setup is in `SETUP.md` under "Publish a release".
+- `ClickToDial.entitlements`: the Contacts entitlement that the hardened runtime requires.
+- `AppIcon.icns`: the app icon. `scripts/make-icon.swift` draws it; to redraw it, run `swift scripts/make-icon.swift`.
 - `SETUP.md`: generic FreePBX, Mac, and test procedures
 
 ## Don't

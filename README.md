@@ -13,12 +13,18 @@ Click to Dial is a macOS menu bar app that places calls through a FreePBX (Aster
 
 ## Requirements
 
-- macOS 13 or later
-- Xcode command-line tools (`xcode-select --install`)
+- macOS 13 or later (Apple silicon or Intel)
 - FreePBX 16 (other Asterisk versions with AMI probably work)
 - An AMI user with only the **originate** write right
 
 ## Get started
 
-1. Clone this repository.
-2. Follow [SETUP.md](SETUP.md) to configure FreePBX, build the app with `./build.sh`, and test it.
+1. Download the latest `ClickToDial-<version>.zip` from [Releases](../../releases/latest). The app is signed and notarized by Apple.
+2. Unzip it, and drag **Click to Dial** to your **Applications** folder.
+3. Follow [SETUP.md](SETUP.md) to configure FreePBX, set up the app, and test it.
+
+To build from source instead, install the Xcode command-line tools (`xcode-select --install`) and run `./build.sh`.
+
+## License
+
+Click to Dial is available under the [MIT License](LICENSE).

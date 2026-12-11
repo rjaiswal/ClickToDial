@@ -142,9 +142,17 @@ AMI sends the secret in plain text. Expose port 5038 only to trusted networks, a
 
 ## 5. Build and set up the app
 
-### 5a. Build and install
+### 5a. Install the app
 
-You need the Xcode command-line tools. To check, run `swiftc --version`. If it isn't installed, run `xcode-select --install`.
+You can download a signed, notarized build or build the app yourself.
+
+To install the download, do the following:
+
+1. Download `ClickToDial-<version>.zip` from the repository's [Releases](../../releases/latest) page.
+2. Double-click the zip to unzip it, and then drag **Click to Dial** to your **Applications** folder.
+3. Open **Click to Dial** from **Applications**. Look for the phone icon in the menu bar. On first launch, the Settings window opens.
+
+To build the app yourself, you need the Xcode command-line tools. To check, run `swiftc --version`. If it isn't installed, run `xcode-select --install`.
 
 1. In Terminal, go to the project folder and run the build:
 
@@ -205,7 +213,50 @@ Each test adds one more part of the path, so if one fails, the problem is in the
 | `The PBX refused the request: Authentication failed` | The secret is wrong, or the Mac's address isn't in the Permit list. Check the Mac's address with `ipconfig getifaddr en0` (or `en1`). |
 | `The PBX refused the request: Permission denied` | The AMI user lacks the **originate** write right. See step 2a. |
 | The desk phone rings, but nothing happens after you pick up | No outbound route matches the dial string. On the PBX, run `asterisk -rvvv`, place the call again, and read the log. Press Control-C to leave the console. |
-| macOS asks for your Keychain password after you rebuild | Each build gets a new ad-hoc signature. Enter your login password, and then click **Always Allow**. |
+| macOS asks for your Keychain password after you rebuild | Each `build.sh` build gets a new ad-hoc signature. The downloaded release doesn't have this problem. Enter your login password, and then click **Always Allow**. |
 | Clicking a `tel:` link opens FaceTime | Repeat step 5c. |
 | `Can't dial "…"` | The text isn't a 10-digit US number, a `+` number, or an extension. |
 | `Click to Dial doesn't place emergency calls.` | This is intentional. Dial emergency numbers from the handset. |
+
+## Publish a release
+
+This section is for maintainers. `release.sh` builds a universal app (Apple silicon and Intel), signs it with your Developer ID, notarizes it with Apple, staples the ticket, and creates a draft GitHub release with the zip attached.
+
+### Set up signing (once)
+
+You need a paid Apple Developer Program membership. Only the Account Holder can create a Developer ID certificate.
+
+1. In Xcode, choose **Xcode > Settings**, and then click **Accounts**. Add your Apple Account if it isn't listed.
+2. Select your team, click **Manage Certificates**, click **Add** (+), and then choose **Developer ID Application**.
+3. In Terminal, confirm that the certificate is in your keychain:
+
+   ```sh
+   security find-identity -v -p codesigning
+   ```
+
+   The list includes `Developer ID Application: <your name or company> (<team ID>)`.
+
+4. At [account.apple.com](https://account.apple.com), choose **Sign-In and Security > App-Specific Passwords**, and create a password called `notarytool`.
+5. Save the notarization credentials in your keychain. Replace the placeholders with your Apple Account email and your 10-character team ID, and paste the app-specific password when prompted:
+
+   ```sh
+   xcrun notarytool store-credentials clicktodial-notary \
+       --apple-id "you@example.com" --team-id "ABCDE12345"
+   ```
+
+If you don't have Xcode, create the certificate at [developer.apple.com/account/resources/certificates](https://developer.apple.com/account/resources/certificates) instead. You upload a certificate signing request that you make with **Keychain Access > Certificate Assistant > Request a Certificate From a Certificate Authority**, and then double-click the downloaded certificate to install it.
+
+### Publish
+
+1. In `Info.plist`, raise `CFBundleShortVersionString` (for example, from `1.0` to `1.1`), and commit the change.
+2. Run the release script:
+
+   ```sh
+   ./release.sh
+   ```
+
+   The script stops if you have uncommitted changes or if the version's tag already exists. When it finishes, it pushes the tag `v<version>` and creates a draft release.
+
+3. On GitHub, open the draft under **Releases**, edit the notes, and then click **Publish release**.
+
+To build and notarize without creating a release, run `SKIP_GITHUB=1 ./release.sh`. The zip is in `~/Library/Caches/net.rjtechnologies.clicktodial/release`.
