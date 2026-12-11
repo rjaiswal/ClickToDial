@@ -1,0 +1,10 @@
+# Site-specific notes (PBX address, extensions, caller IDs). Never publish.
+CLAUDE.local.md
+SETUP.local.md
+*.local.md
+
+# Build output (build.sh builds outside this folder, but just in case)
+build/
+
+.DS_Store
+.claude/settings.local.json
